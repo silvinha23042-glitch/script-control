@@ -1,0 +1,15 @@
+const $=id=>document.getElementById(id);
+let currentUsers=[];
+async function request(url,options={}){const r=await fetch(url,{headers:{"Content-Type":"application/json",...(options.headers||{})},...options});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||"Erro na solicitação.");return data}
+function showDashboard(){ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");load()}
+function fmt(s){if(!s)return "—";return new Date(s).toLocaleString("pt-BR")}
+function render(data){const s=data.stats;$("active").textContent=s.active;$("ips").textContent=s.ips;$("blocked").textContent=s.blocked;$("total").textContent=s.total;$("accesses").textContent=`${s.accesses} verificações registradas`;currentUsers=data.users;draw()}
+function draw(){const q=$("search").value.toLowerCase();const users=currentUsers.filter(u=>(u.label+" "+u.id).toLowerCase().includes(q));$("count").textContent=`${users.length} usuários`; $("rows").innerHTML=users.length?users.map(u=>`<tr><td><b>${esc(u.label)}</b><span class="uid">${esc(u.id)}</span></td><td>${fmt(u.last_seen)}</td><td><span class="pill ${u.blocked?"ban":"ok"}">${u.blocked?"Bloqueado":"Autorizado"}</span>${u.blocked&&u.block_reason?`<span class="uid">${esc(u.block_reason)}</span>`:""}</td><td><button class="action" data-id="${esc(u.id)}" data-mode="${u.blocked?"unblock":"block"}">${u.blocked?"Desbloquear":"Bloquear"}</button></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Nenhum usuário encontrado. O script ainda não enviou acessos.</td></tr>`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function load(){try{render(await request("/api/dashboard"))}catch(e){if(e.message.includes("login"))location.reload()}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";try{await request("/api/login",{method:"POST",body:JSON.stringify({password:$("password").value})});showDashboard()}catch(err){$("loginError").textContent=err.message}});
+$("logout").onclick=async()=>{await request("/api/logout",{method:"POST"});location.reload()};
+$("search").addEventListener("input",draw);
+$("rows").addEventListener("click",async e=>{const b=e.target.closest("button[data-id]");if(!b)return;const id=b.dataset.id,mode=b.dataset.mode;let reason="Bloqueado pelo administrador";if(mode==="block"){reason=prompt("Motivo do bloqueio:",reason);if(reason===null)return}b.disabled=true;try{await request(`/api/users/${encodeURIComponent(id)}/${mode}`,{method:"POST",body:JSON.stringify({reason})});await load()}catch(err){alert(err.message)}finally{b.disabled=false}});
+(async()=>{try{await request("/api/dashboard");showDashboard()}catch{}})();
+const socket=io();socket.on("snapshot",render);socket.on("connect",()=>{if(!$("dashboard").classList.contains("hidden"))load()});

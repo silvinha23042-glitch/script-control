@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script Control — Painel</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="glow"></div><main class="wrap">
+<header><div class="brand"><div class="logo">SC</div><div><b>Script Control</b><small>PAINEL DE ADMINISTRAÇÃO</small></div></div><div class="live"><i></i> TEMPO REAL <button id="logout" class="ghost hidden">Sair</button></div></header>
+<section id="login" class="login card"><div class="eyebrow">ACESSO RESTRITO</div><h1>Bem-vindo de volta.</h1><p>Entre para gerenciar as autorizações do seu script.</p><form id="loginForm"><label>Senha de administrador</label><input id="password" type="password" placeholder="Sua senha" autocomplete="current-password" required><button class="primary">Entrar no painel <span>→</span></button><div id="loginError" class="error"></div></form><small class="muted">A senha é definida por você no arquivo .env.</small></section>
+<section id="dashboard" class="hidden">
+<div class="intro"><div><div class="eyebrow">VISÃO GERAL</div><h1>Seu script, sob controle.</h1><p>Os indicadores e a lista atualizam automaticamente.</p></div><div class="status"><i></i> API operacional</div></div>
+<div class="stats">
+<div class="stat card"><span>USUÁRIOS ATIVOS</span><strong id="active">0</strong><small>Últimos 90 segundos</small></div>
+<div class="stat card"><span>IPS ÚNICOS</span><strong id="ips">0</strong><small>Identificadores anonimizados</small></div>
+<div class="stat card"><span>BLOQUEADOS</span><strong id="blocked">0</strong><small>Sem autorização</small></div>
+<div class="stat card"><span>TOTAL DE USUÁRIOS</span><strong id="total">0</strong><small id="accesses">0 verificações</small></div>
+</div>
+<div class="panel card"><div class="panel-head"><div><h2>Usuários</h2><p>Gerencie quem pode executar o script.</p></div><input id="search" class="search" placeholder="Buscar usuário ou ID..."></div>
+<div class="table-wrap"><table><thead><tr><th>USUÁRIO / IDENTIFICADOR</th><th>ÚLTIMO ACESSO</th><th>STATUS</th><th>AÇÃO</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody></table></div>
+<div class="foot"><span id="count">0 usuários</span><span><i class="dot"></i> Atualização ao vivo</span></div></div>
+<div class="notice"><b>Privacidade:</b> o painel conta IPs por hash HMAC e não mostra nem guarda o endereço IP bruto. O identificador do usuário deve ser estável e não conter dados pessoais.</div>
+</section>
+<footer> SCRIPT CONTROL <span>•</span> Controle de acesso em tempo real</footer>
+</main><script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body></html>
